@@ -1,0 +1,21 @@
+# Angular
+.angular/
+dist/
+node_modules/
+
+# Environment / secrets
+src/environments/environment.ts
+# Uncomment above if you're putting real keys in that file
+# and use environment variables in CI/CD instead
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+.idea/
+
+# Logs
+*.log
+npm-debug.log*

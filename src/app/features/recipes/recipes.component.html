@@ -1,0 +1,72 @@
+<div class="recipes-page pc-page-enter">
+  <div class="recipes-header">
+    <div>
+      <h1 class="pc-section-title">🤖 AI Chef</h1>
+      <p class="pc-section-subtitle">Using {{ pantryStore.ingredients().length }} pantry items to suggest recipes</p>
+    </div>
+    <button class="pc-btn pc-btn-primary pc-btn-lg" (click)="generateRecipes()" [disabled]="isLoading()">
+      @if (isLoading()) { ⏳ Generating... } @else { ✨ Generate Recipes }
+    </button>
+  </div>
+
+  <!-- Ingredient preview pills -->
+  <div class="ingredient-pills">
+    @for (name of pantryStore.ingredientNames().slice(0, 8); track name) {
+      <span class="pc-chip active">{{ name }}</span>
+    }
+    @if (pantryStore.ingredientNames().length > 8) {
+      <span class="pc-badge pc-badge-neutral">+{{ pantryStore.ingredientNames().length - 8 }} more</span>
+    }
+  </div>
+
+  <!-- Loading skeletons -->
+  @if (isLoading()) {
+    <div class="recipe-grid">
+      @for (i of [1,2,3]; track i) {
+        <div class="pc-card">
+          <div class="pc-skeleton" style="height:140px; margin-bottom: 1rem;"></div>
+          <div class="pc-skeleton" style="height:20px; margin-bottom: 0.5rem;"></div>
+          <div class="pc-skeleton" style="height:14px; width: 60%;"></div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Recipe cards -->
+  @if (!isLoading() && recipes().length > 0) {
+    <div class="recipe-grid">
+      @for (recipe of recipes(); track recipe.id) {
+        <div class="recipe-card pc-card">
+          <div class="match-bar">
+            <div class="pc-progress">
+              <div class="pc-progress-fill" [style.width.%]="recipe.matchScore"></div>
+            </div>
+            <span class="match-label">{{ recipe.matchScore }}% pantry match</span>
+          </div>
+          <h3 class="recipe-name">{{ recipe.name }}</h3>
+          <p class="recipe-desc">{{ recipe.description }}</p>
+          <div class="recipe-meta">
+            <span class="pc-badge pc-badge-neutral">⏱ {{ recipe.prepTime + recipe.cookTime }} min</span>
+            <span class="pc-badge pc-badge-neutral">🍽 {{ recipe.servings }} servings</span>
+            <span class="pc-badge" [ngClass]="getDifficultyClass(recipe.difficulty)">{{ recipe.difficulty }}</span>
+          </div>
+          <div class="nutrition-row">
+            <span>🔥 {{ recipe.nutrition.calories }} kcal</span>
+            <span>💪 {{ recipe.nutrition.protein }}g protein</span>
+          </div>
+          <a [routerLink]="['/recipes', recipe.id]" class="pc-btn pc-btn-primary" style="margin-top: 1rem; width: 100%; justify-content: center;">
+            View Full Recipe →
+          </a>
+        </div>
+      }
+    </div>
+  }
+
+  @if (!hasGenerated()) {
+    <div class="empty-prompt">
+      <div class="empty-icon">🍳</div>
+      <h2>What can you cook tonight?</h2>
+      <p>Click "Generate Recipes" and Claude AI will suggest meals you can make with what you have.</p>
+    </div>
+  }
+</div>

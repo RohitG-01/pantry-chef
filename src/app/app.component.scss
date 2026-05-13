@@ -1,0 +1,23 @@
+/* App-level styles: loading bar + main content area */
+
+.pc-loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--pc-primary), var(--pc-primary-light));
+  z-index: 9999;
+  animation: loading-slide 1s ease-in-out infinite;
+}
+
+@keyframes loading-slide {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.pc-main-content {
+  overflow-y: auto;
+  height: 100dvh;
+  background: var(--pc-bg);
+}

@@ -1,0 +1,134 @@
+<!-- pantry.component.html
+     Uses Angular 17+ control flow: @if, @for, @switch instead of *ngIf/*ngFor -->
+<div class="pantry-page pc-page-enter">
+
+  <!-- ── Page Header ── -->
+  <div class="pantry-header">
+    <div>
+      <h1 class="pc-section-title">My Pantry</h1>
+      <p class="pc-section-subtitle">
+        {{ store.ingredients().length }} items ·
+        <span class="text-warning">{{ store.expiringCount() }} expiring soon</span>
+      </p>
+    </div>
+    <div class="header-actions">
+      <!-- Generate recipes CTA — passes pantry items to AI service -->
+      <button class="pc-btn pc-btn-secondary" (click)="goToRecipes()">
+        🤖 AI Recipes
+      </button>
+      <button class="pc-btn pc-btn-primary" (click)="showAddForm.set(!showAddForm())">
+        + Add Item
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Search bar ── -->
+  <div class="search-bar">
+    <input
+      class="pc-input"
+      type="search"
+      placeholder="Search ingredients..."
+      (input)="store.setSearchQuery($any($event.target).value)"
+    />
+  </div>
+
+  <!-- ── Category filter chips ── -->
+  <div class="category-chips">
+    @for (cat of categories; track cat.value) {
+      <button
+        class="pc-chip"
+        [class.active]="store.selectedCategory() === cat.value"
+        (click)="store.setCategory(cat.value)"
+      >
+        {{ cat.icon }} {{ cat.label }}
+      </button>
+    }
+  </div>
+
+  <!-- ── Add Ingredient Form (shown/hidden via signal) ── -->
+  @if (showAddForm()) {
+    <div class="add-form-card pc-card">
+      <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Add Ingredient</h3>
+      <form [formGroup]="addForm" (ngSubmit)="onAddIngredient()">
+        <div class="form-grid">
+          <div>
+            <label class="pc-label">Name *</label>
+            <!-- pcAutoFocus: custom directive — focuses this input when form appears -->
+            <input class="pc-input" formControlName="name" placeholder="e.g. Chicken Breast" pcAutoFocus />
+            @if (addForm.get('name')?.invalid && addForm.get('name')?.touched) {
+              <span class="field-error">Name is required (min 2 chars)</span>
+            }
+          </div>
+          <div>
+            <label class="pc-label">Category *</label>
+            <select class="pc-input" formControlName="category">
+              <option value="produce">🥦 Produce</option>
+              <option value="protein">🥩 Protein</option>
+              <option value="dairy">🥛 Dairy</option>
+              <option value="pantry">🧂 Pantry</option>
+              <option value="frozen">❄️ Frozen</option>
+            </select>
+          </div>
+          <div>
+            <label class="pc-label">Quantity *</label>
+            <input class="pc-input" type="number" formControlName="quantity" min="0.1" step="0.1" />
+          </div>
+          <div>
+            <label class="pc-label">Unit</label>
+            <input class="pc-input" formControlName="unit" placeholder="g, ml, pcs, cups..." />
+          </div>
+          <div>
+            <label class="pc-label">Expiry Date</label>
+            <input class="pc-input" type="date" formControlName="expiryDate" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="pc-btn pc-btn-primary" [disabled]="addForm.invalid">Save</button>
+          <button type="button" class="pc-btn pc-btn-ghost" (click)="showAddForm.set(false)">Cancel</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- ── Ingredient Grid ── -->
+  @if (store.isLoading()) {
+    <!-- Skeleton placeholders while data loads -->
+    <div class="ingredient-grid">
+      @for (i of [1,2,3,4,5,6]; track i) {
+        <div class="pc-card"><div class="pc-skeleton" style="height:80px"></div></div>
+      }
+    </div>
+  } @else if (store.filteredIngredients().length === 0) {
+    <div class="empty-state">
+      <p>🥄 No ingredients found. Add some to get started!</p>
+    </div>
+  } @else {
+    <div class="ingredient-grid">
+      @for (item of store.filteredIngredients(); track item.id) {
+        <div
+          class="ingredient-card pc-card"
+          pcHighlight
+          highlightColor="#fff3e8"
+        >
+          <div class="ingredient-header">
+            <span class="ingredient-name">{{ item.name }}</span>
+            <button class="remove-btn" (click)="onRemove(item.id, item.name)" aria-label="Remove">✕</button>
+          </div>
+          <div class="ingredient-qty">{{ item.quantity | unitFormat: item.unit }}</div>
+          <div class="ingredient-meta">
+            <span class="category-tag">{{ item.category }}</span>
+            <!-- freshness pipe: transforms Date → { label, level } -->
+            @let freshness = item.expiryDate | freshness;
+            <span
+              class="pc-badge"
+              [class.pc-badge-success]="freshness.level === 'fresh'"
+              [class.pc-badge-warning]="freshness.level === 'use-soon'"
+              [class.pc-badge-danger]="freshness.level === 'expiring' || freshness.level === 'expired'"
+              [class.pc-badge-neutral]="freshness.level === 'unknown'"
+            >{{ freshness.label }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

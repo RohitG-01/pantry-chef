@@ -1,0 +1,52 @@
+/* Pantry feature styles */
+.pantry-page { padding: 2rem; max-width: 1100px; }
+
+.pantry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+}
+.header-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.search-bar { margin-bottom: 1rem; }
+.category-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+
+.add-form-card { margin-bottom: 1.5rem; }
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.form-actions { display: flex; gap: 0.75rem; }
+.field-error { font-size: 0.78rem; color: var(--pc-danger); margin-top: 0.25rem; display: block; }
+
+.ingredient-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.ingredient-card { cursor: default; transition: all 0.2s ease; }
+.ingredient-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+.ingredient-name { font-weight: 500; font-size: 0.95rem; color: var(--pc-text-primary); }
+.remove-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--pc-text-muted); font-size: 0.75rem; padding: 0.2rem 0.4rem;
+  border-radius: 4px; transition: all 0.15s;
+  &:hover { background: var(--pc-danger-bg); color: var(--pc-danger); }
+}
+.ingredient-qty { font-size: 1.1rem; font-weight: 600; color: var(--pc-primary); margin-bottom: 0.5rem; }
+.ingredient-meta { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.category-tag {
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--pc-text-muted); font-weight: 500;
+}
+
+.empty-state {
+  text-align: center; padding: 4rem 2rem;
+  color: var(--pc-text-secondary); font-size: 1rem;
+}
+
+.text-warning { color: var(--pc-warning); }
